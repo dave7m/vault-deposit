@@ -15,7 +15,7 @@ type ExposureTableProps = {
 export function ExposureTable({ rows, isLoading, sourceLabel }: ExposureTableProps) {
   return (
     <section className="overflow-hidden rounded-[1.75rem] border border-border bg-white/85 shadow-[0_18px_40px_rgba(17,17,17,0.08)] backdrop-blur">
-      <div className="border-b border-border px-5 py-4 sm:px-6">
+      <div className="border-b border-border px-4 py-4 sm:px-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.22em] text-muted">
@@ -29,7 +29,42 @@ export function ExposureTable({ rows, isLoading, sourceLabel }: ExposureTablePro
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="grid gap-3 p-4 md:hidden">
+        {isLoading ? (
+          <div className="rounded-2xl border border-border bg-white/70 p-4 text-sm text-muted">
+            Loading vault exposure...
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-white/70 p-4 text-sm text-muted">
+            No onchain exposure rows are currently available for this vault.
+          </div>
+        ) : (
+          rows.map((row) => (
+            <article
+              key={row.id}
+              className="rounded-2xl border border-border bg-white/72 p-4"
+            >
+              <p className="text-sm font-medium text-foreground">{row.label}</p>
+              <dl className="mt-3 grid gap-3 text-sm">
+                <div className="flex items-start justify-between gap-4">
+                  <dt className="text-muted">Allocation</dt>
+                  <dd className="text-right text-foreground">{row.allocation}</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4">
+                  <dt className="text-muted">Absolute Cap</dt>
+                  <dd className="text-right text-foreground">{row.absoluteCap}</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4">
+                  <dt className="text-muted">Relative Cap</dt>
+                  <dd className="text-right text-foreground">{row.relativeCap}</dd>
+                </div>
+              </dl>
+            </article>
+          ))
+        )}
+      </div>
+
+      <div className="hidden overflow-x-auto md:block">
         <table className="min-w-full text-left text-sm text-foreground">
           <thead className="border-b border-border text-xs uppercase tracking-[0.18em] text-muted">
             <tr>

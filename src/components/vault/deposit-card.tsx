@@ -40,14 +40,14 @@ export function DepositCard({
   };
 
   return (
-    <section className="rounded-[1.75rem] border border-border bg-white/85 p-5 shadow-[0_18px_40px_rgba(17,17,17,0.08)] backdrop-blur">
-      <div className="flex flex-col gap-5">
-        <div className="flex items-start justify-between gap-4">
+    <section className="w-full rounded-[1.75rem] border border-border bg-white/85 p-4 shadow-[0_18px_40px_rgba(17,17,17,0.08)] backdrop-blur sm:p-5">
+      <div className="flex flex-col gap-4 sm:gap-5">
+        <div className="flex items-start justify-between gap-3 sm:gap-4">
           <div>
             <p className="text-sm uppercase tracking-[0.24em] text-muted">
               Deposit
             </p>
-            <h2 className="mt-2 text-2xl font-semibold text-foreground">
+            <h2 className="mt-2 text-xl font-semibold text-foreground sm:text-2xl">
               {assetLabel} into vault
             </h2>
           </div>
@@ -59,11 +59,11 @@ export function DepositCard({
         <div className="rounded-2xl border border-border bg-[rgba(243,239,229,0.55)] p-4">
           <div className="flex items-center justify-between text-sm text-muted">
             <span>Amount</span>
-            <span>{walletBalance}</span>
+            <span className="max-w-[60%] text-right break-words">{walletBalance}</span>
           </div>
-          <label className="mt-3 block rounded-xl border border-dashed border-border bg-white/80 px-4 py-4">
+          <label className="mt-3 block rounded-xl border border-dashed border-border bg-white/80 px-4 py-4 sm:py-5">
             <input
-              className="w-full bg-transparent text-lg text-foreground outline-none placeholder:text-muted"
+              className="w-full bg-transparent text-lg text-foreground outline-none placeholder:text-muted sm:text-xl"
               inputMode="decimal"
               onChange={handleAmountChange}
               placeholder={`Enter ${assetLabel} amount`}
@@ -74,9 +74,9 @@ export function DepositCard({
         </div>
 
         <div className="grid gap-3 text-sm">
-          <div className="flex items-center justify-between rounded-xl border border-border bg-[rgba(255,255,255,0.75)] px-4 py-3">
+          <div className="flex flex-col gap-1 rounded-xl border border-border bg-[rgba(255,255,255,0.75)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-muted">Allowance</span>
-            <span className="text-right text-foreground">
+            <span className="text-left text-foreground sm:text-right">
               {allowanceStatus}: {allowance}
             </span>
           </div>
@@ -85,7 +85,7 @@ export function DepositCard({
         <ConnectButton />
 
         <button
-          className="w-full rounded-2xl bg-foreground px-4 py-4 text-sm font-medium text-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-14 w-full rounded-2xl bg-foreground px-4 py-4 text-base font-medium text-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           disabled={actionDisabled}
           onClick={onPrimaryAction}
           type="button"
@@ -111,10 +111,9 @@ export function DepositCard({
           ) : null}
         </div>
 
-        <p className="text-xs leading-6 text-muted">
+        <p className="text-xs leading-5 text-muted sm:leading-6">
           Depositing via the Morpho UI is not possible, as the vault is not whitelisted. You can withdraw your USDC
           on your morpho dashboard.
-
         </p>
       </div>
     </section>

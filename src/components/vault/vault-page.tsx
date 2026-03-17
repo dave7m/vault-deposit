@@ -33,13 +33,13 @@ export function VaultPage() {
   });
 
   return (
-    <main className="min-h-screen px-4 py-6 sm:px-6 lg:px-10">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <main className="min-h-screen px-3 py-4 sm:px-6 sm:py-6 lg:px-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-6">
         <section className="overflow-hidden rounded-[2rem] border border-border bg-card/90 shadow-[0_24px_80px_rgba(17,17,17,0.08)] backdrop-blur">
-          <div className="grid gap-8 px-6 py-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8 lg:py-10">
+          <div className="grid gap-6 px-4 py-5 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 lg:px-8 lg:py-10">
             <div className="flex flex-col gap-8">
-              <div className="flex flex-col gap-5">
-                <div className="flex flex-wrap items-center gap-3 text-sm">
+              <div className="flex flex-col gap-4 sm:gap-5">
+                <div className="flex flex-wrap items-center gap-2 text-xs sm:gap-3 sm:text-sm">
                   <span className="rounded-full border border-border bg-white/70 px-3 py-1 text-foreground">
                     {SUPPORTED_CHAIN_LABEL}
                   </span>
@@ -55,18 +55,39 @@ export function VaultPage() {
                   <p className="text-sm uppercase tracking-[0.28em] text-muted">
                     Morpho Vault Deposit
                   </p>
-                  <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+                  <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-6xl">
                     {vaultData.display.title}
                   </h1>
-                  <p className="mt-4 max-w-2xl text-base leading-7 text-muted sm:text-lg">
+                  <p className="mt-3 max-w-2xl text-sm leading-6 text-muted sm:mt-4 sm:text-base sm:leading-7 lg:text-lg">
                     Deposit your USDC to our vault now - at your own risk!
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-border bg-white/55 p-4 font-mono text-xs text-muted">
-                  Vault address: {MORPHO_VAULT_ADDRESS}
+                <div className="rounded-2xl border border-border bg-white/55 p-3 font-mono text-[11px] leading-5 text-muted sm:p-4 sm:text-xs">
+                  <span className="mr-2 text-foreground/80">Vault address:</span>
+                  <span className="break-all sm:break-words">
+                    {MORPHO_VAULT_ADDRESS}
+                  </span>
                 </div>
               </div>
+
+              <aside className="order-first lg:order-none lg:hidden">
+                <DepositCard
+                  allowance={vaultData.display.allowance}
+                  allowanceStatus={vaultData.display.allowanceStatus}
+                  actionDisabled={depositFlow.disabled}
+                  actionError={depositFlow.errorMessage}
+                  actionLabel={depositFlow.ctaLabel}
+                  actionStatusDetail={depositFlow.statusDetail}
+                  actionStatusTitle={depositFlow.statusTitle}
+                  amount={amount}
+                  assetLabel={vaultData.display.assetLabel}
+                  explorerUrl={depositFlow.explorerUrl}
+                  onAmountChange={setAmount}
+                  onPrimaryAction={depositFlow.handlePrimaryAction}
+                  walletBalance={vaultData.display.walletBalance}
+                />
+              </aside>
 
               <VaultStats
                 destinationCount={exposure.data?.destinationCount ?? "Loading..."}
@@ -82,7 +103,7 @@ export function VaultPage() {
               />
             </div>
 
-            <aside className="lg:pt-2">
+            <aside className="hidden lg:block lg:pt-2">
               <DepositCard
                 allowance={vaultData.display.allowance}
                 allowanceStatus={vaultData.display.allowanceStatus}

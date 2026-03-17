@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   useAccount,
   useConnect,
@@ -59,17 +59,16 @@ export function ConnectButton() {
     useConnect();
   const { disconnect } = useDisconnect();
   const { switchChain, isPending: isSwitchingChain } = useSwitchChain();
-  const [hasMetaMaskProvider, setHasMetaMaskProvider] = useState(false);
-
   const handleDisconnect = () => disconnect();
   const preferredConnector = useMemo(
     () => pickPreferredConnector(connectors),
     [connectors],
   );
-
-  useEffect(() => {
-    setHasMetaMaskProvider(Boolean(getInjectedMetaMaskProvider()));
-  }, []);
+  const hasMetaMaskProvider = useSyncExternalStore(
+    () => () => undefined,
+    () => Boolean(getInjectedMetaMaskProvider()),
+    () => false,
+  );
 
   const isConnected = status === "connected";
   const isConnecting =
@@ -124,7 +123,7 @@ export function ConnectButton() {
           <p className="text-xs uppercase tracking-[0.22em] text-muted">
             Wallet
           </p>
-          <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="mt-3 flex items-start justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-foreground">
                 {showMetaMaskDetected
@@ -145,7 +144,7 @@ export function ConnectButton() {
           </div>
 
           <button
-            className="mt-4 w-full rounded-2xl bg-foreground px-4 py-4 text-sm font-medium text-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-55"
+            className="mt-4 min-h-14 w-full rounded-2xl bg-foreground px-4 py-4 text-base font-medium text-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-55"
             disabled={!showMetaMaskDetected || !preferredConnector}
             onClick={handleConnect}
             type="button"
@@ -161,7 +160,7 @@ export function ConnectButton() {
         </div>
       ) : !isOnSupportedChain ? (
         <div className="rounded-2xl border border-[#a83f2f]/25 bg-[#fff6f2] p-4">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs uppercase tracking-[0.22em] text-[#a83f2f]">
                 Wallet
@@ -179,7 +178,7 @@ export function ConnectButton() {
 
           <div className="mt-4 grid gap-3">
             <button
-              className="w-full rounded-2xl bg-[#a83f2f] px-4 py-4 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="min-h-14 w-full rounded-2xl bg-[#a83f2f] px-4 py-4 text-base font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               disabled={isSwitchingChain || !switchChain}
               onClick={handleSwitchToBase}
               type="button"
@@ -187,7 +186,7 @@ export function ConnectButton() {
               {isSwitchingChain ? "Switching network..." : "Switch to Base"}
             </button>
             <button
-              className="w-full rounded-2xl border border-border bg-white px-4 py-4 text-sm font-medium text-foreground transition hover:bg-[rgba(17,17,17,0.03)]"
+              className="min-h-14 w-full rounded-2xl border border-border bg-white px-4 py-4 text-base font-medium text-foreground transition hover:bg-[rgba(17,17,17,0.03)]"
               onClick={handleDisconnect}
               type="button"
             >
@@ -197,7 +196,7 @@ export function ConnectButton() {
         </div>
       ) : (
         <div className="rounded-2xl border border-border bg-[rgba(255,255,255,0.78)] p-4">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs uppercase tracking-[0.22em] text-muted">
                 Wallet
@@ -214,7 +213,7 @@ export function ConnectButton() {
 
           <div className="mt-4">
             <button
-              className="w-full rounded-2xl border border-border bg-white px-4 py-4 text-sm font-medium text-foreground transition hover:bg-[rgba(17,17,17,0.03)]"
+              className="min-h-14 w-full rounded-2xl border border-border bg-white px-4 py-4 text-base font-medium text-foreground transition hover:bg-[rgba(17,17,17,0.03)]"
               onClick={handleDisconnect}
               type="button"
             >
