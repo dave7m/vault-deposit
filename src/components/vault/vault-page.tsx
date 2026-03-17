@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { QrCode } from "@/components/qr/qr-code";
 import { DepositCard } from "@/components/vault/deposit-card";
 import { ExposureTable } from "@/components/vault/exposure-table";
 import { useDepositFlow } from "@/hooks/use-deposit-flow";
@@ -100,6 +101,8 @@ export function VaultPage() {
             </aside>
           </div>
         </section>
+
+        <QrCode />
       </div>
     </main>
   );
