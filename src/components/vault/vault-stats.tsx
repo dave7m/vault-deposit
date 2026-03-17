@@ -1,13 +1,13 @@
 type VaultStatsProps = {
   totalAssets: string;
-  assetsPerShare: string;
-  userShares: string;
+  idleLiquidity: string;
+  destinationCount: string;
 };
 
 export function VaultStats({
   totalAssets,
-  assetsPerShare,
-  userShares,
+  idleLiquidity,
+  destinationCount,
 }: VaultStatsProps) {
   const statItems = [
     {
@@ -15,12 +15,12 @@ export function VaultStats({
       value: totalAssets,
     },
     {
-      label: "Assets per share",
-      value: assetsPerShare,
+      label: "Idle liquidity",
+      value: idleLiquidity,
     },
     {
-      label: "Your shares",
-      value: userShares,
+      label: "Configured markets",
+      value: destinationCount,
     },
   ];
 

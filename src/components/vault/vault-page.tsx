@@ -3,7 +3,9 @@
 import { useState } from "react";
 
 import { DepositCard } from "@/components/vault/deposit-card";
+import { ExposureTable } from "@/components/vault/exposure-table";
 import { useDepositFlow } from "@/hooks/use-deposit-flow";
+import { useVaultExposure } from "@/hooks/use-vault-exposure";
 import { VaultStats } from "@/components/vault/vault-stats";
 import { useVaultData } from "@/hooks/use-vault-data";
 import {
@@ -14,6 +16,12 @@ import {
 export function VaultPage() {
   const [amount, setAmount] = useState("");
   const vaultData = useVaultData(amount);
+  const exposure = useVaultExposure(
+    vaultData.vault.assetAddress,
+    vaultData.asset.decimals,
+    vaultData.asset.symbol,
+    vaultData.vault.totalAssets,
+  );
   const depositFlow = useDepositFlow({
     assetAddress: vaultData.vault.assetAddress,
     assetSymbol: vaultData.asset.symbol,
@@ -38,21 +46,19 @@ export function VaultPage() {
                     {vaultData.display.assetLabel}
                   </span>
                   <span className="rounded-full border border-border bg-white/70 px-3 py-1 text-muted">
-                    Single vault
+                    Vault V2
                   </span>
                 </div>
 
                 <div className="max-w-3xl">
                   <p className="text-sm uppercase tracking-[0.28em] text-muted">
-                    Morpho deposit frontend
+                    Morpho Vault Deposit
                   </p>
                   <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
                     {vaultData.display.title}
                   </h1>
                   <p className="mt-4 max-w-2xl text-base leading-7 text-muted sm:text-lg">
-                    Base-only deposit surface for a single Morpho vault. The
-                    current UI is reading live vault and wallet state from the
-                    configured Base RPC endpoint.
+                    Deposit your USDC to our vault now - at your own risk!
                   </p>
                 </div>
 
@@ -62,27 +68,17 @@ export function VaultPage() {
               </div>
 
               <VaultStats
-                assetsPerShare={vaultData.display.assetsPerShare}
+                destinationCount={exposure.data?.destinationCount ?? "Loading..."}
+                idleLiquidity={exposure.data?.idleLiquidity ?? "Loading..."}
                 totalAssets={vaultData.display.totalAssets}
-                userShares={vaultData.display.userShares}
               />
 
-              <div className="flex flex-wrap gap-3 border-b border-border pb-2">
-                {["Deposit", "Vault details", "Activity"].map((tab, index) => (
-                  <button
-                    key={tab}
-                    className={[
-                      "rounded-full px-4 py-2 text-sm transition",
-                      index === 0
-                        ? "bg-foreground text-background"
-                        : "border border-border bg-white/60 text-muted",
-                    ].join(" ")}
-                    type="button"
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
+
+              <ExposureTable
+                isLoading={exposure.isLoading}
+                rows={exposure.data?.rows ?? []}
+                sourceLabel={exposure.data?.sourceLabel ?? "Loading source..."}
+              />
             </div>
 
             <aside className="lg:pt-2">
@@ -96,7 +92,6 @@ export function VaultPage() {
                 actionStatusTitle={depositFlow.statusTitle}
                 amount={amount}
                 assetLabel={vaultData.display.assetLabel}
-                estimatedShares={vaultData.display.estimatedShares}
                 explorerUrl={depositFlow.explorerUrl}
                 onAmountChange={setAmount}
                 onPrimaryAction={depositFlow.handlePrimaryAction}

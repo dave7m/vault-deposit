@@ -8,7 +8,6 @@ type DepositCardProps = {
   amount: string;
   assetLabel: string;
   walletBalance: string;
-  estimatedShares: string;
   allowance: string;
   allowanceStatus: string;
   onAmountChange: (value: string) => void;
@@ -25,7 +24,6 @@ export function DepositCard({
   amount,
   assetLabel,
   walletBalance,
-  estimatedShares,
   allowance,
   allowanceStatus,
   onAmountChange,
@@ -77,10 +75,6 @@ export function DepositCard({
 
         <div className="grid gap-3 text-sm">
           <div className="flex items-center justify-between rounded-xl border border-border bg-[rgba(255,255,255,0.75)] px-4 py-3">
-            <span className="text-muted">Estimated shares</span>
-            <span className="text-foreground">{estimatedShares}</span>
-          </div>
-          <div className="flex items-center justify-between rounded-xl border border-border bg-[rgba(255,255,255,0.75)] px-4 py-3">
             <span className="text-muted">Allowance</span>
             <span className="text-right text-foreground">
               {allowanceStatus}: {allowance}
@@ -118,8 +112,9 @@ export function DepositCard({
         </div>
 
         <p className="text-xs leading-6 text-muted">
-          The write path uses a standard ERC-20 approval followed by the vault
-          deposit call. No withdrawal flow is implemented in this app.
+          Depositing via the Morpho UI is not possible, as the vault is not whitelisted. You can withdraw your USDC
+          on your morpho dashboard.
+
         </p>
       </div>
     </section>

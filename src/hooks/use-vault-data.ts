@@ -51,7 +51,6 @@ export type VaultDataState = {
   isVaultLoading: boolean;
   isAssetLoading: boolean;
   isWalletLoading: boolean;
-  isPreviewLoading: boolean;
   vault: {
     name?: string;
     symbol?: string;
@@ -59,8 +58,6 @@ export type VaultDataState = {
     assetAddress?: Address;
     totalAssets?: bigint;
     totalSupply?: bigint;
-    userShares?: bigint;
-    assetsPerShare?: bigint;
   };
   asset: {
     name?: string;
@@ -71,19 +68,15 @@ export type VaultDataState = {
   };
   preview: {
     parsedAmount?: bigint;
-    estimatedShares?: bigint;
   };
   refresh: () => Promise<unknown[]>;
   display: {
     title: string;
     assetLabel: string;
     totalAssets: string;
-    assetsPerShare: string;
-    userShares: string;
     walletBalance: string;
     allowance: string;
     allowanceStatus: string;
-    estimatedShares: string;
   };
 };
 
@@ -193,13 +186,6 @@ export function useVaultData(amount: string): VaultDataState {
 
     return [
       {
-        address: MORPHO_VAULT_ADDRESS,
-        abi: vaultAbi,
-        functionName: "balanceOf",
-        args: [address],
-        chainId: BASE_CHAIN_ID,
-      },
-      {
         address: assetAddress,
         abi: erc20Abi,
         functionName: "balanceOf",
@@ -224,71 +210,17 @@ export function useVaultData(amount: string): VaultDataState {
     },
   });
 
-  const userShares = getReadResult<bigint>(
+  const userAssetBalance = getReadResult<bigint>(
     walletQuery.data?.[0] as ReadResult<bigint>,
   );
-  const userAssetBalance = getReadResult<bigint>(
-    walletQuery.data?.[1] as ReadResult<bigint>,
-  );
   const allowance = getReadResult<bigint>(
-    walletQuery.data?.[2] as ReadResult<bigint>,
+    walletQuery.data?.[1] as ReadResult<bigint>,
   );
 
   const parsedAmount = useMemo(
     () => parseTokenInput(amount, assetDecimals),
     [amount, assetDecimals],
   );
-
-  const previewContracts = useMemo(() => {
-    const previewReads: {
-      address: Address;
-      abi: typeof vaultAbi;
-      functionName: "previewDeposit" | "convertToAssets";
-      args: [bigint];
-      chainId: number;
-    }[] = [];
-
-    if (parsedAmount !== undefined) {
-      previewReads.push({
-        address: MORPHO_VAULT_ADDRESS,
-        abi: vaultAbi,
-        functionName: "previewDeposit",
-        args: [parsedAmount],
-        chainId: BASE_CHAIN_ID,
-      });
-    }
-
-    if (vaultDecimals !== undefined) {
-      previewReads.push({
-        address: MORPHO_VAULT_ADDRESS,
-        abi: vaultAbi,
-        functionName: "convertToAssets",
-        args: [BigInt(10) ** BigInt(vaultDecimals)],
-        chainId: BASE_CHAIN_ID,
-      });
-    }
-
-    return previewReads;
-  }, [parsedAmount, vaultDecimals]);
-
-  const previewQuery = useReadContracts({
-    contracts: previewContracts,
-    allowFailure: true,
-    query: {
-      enabled: previewContracts.length > 0,
-    },
-  });
-
-  const estimatedShares =
-    parsedAmount !== undefined
-      ? getReadResult<bigint>(previewQuery.data?.[0])
-      : undefined;
-  const assetsPerShare =
-    vaultDecimals !== undefined
-      ? getReadResult<bigint>(
-          previewQuery.data?.[parsedAmount !== undefined ? 1 : 0],
-        )
-      : undefined;
 
   const allowanceStatus = useMemo(() => {
     if (!address) {
@@ -316,12 +248,10 @@ export function useVaultData(amount: string): VaultDataState {
     isLoading:
       vaultQuery.isLoading ||
       assetQuery.isLoading ||
-      walletQuery.isLoading ||
-      previewQuery.isLoading,
+      walletQuery.isLoading,
     isVaultLoading: vaultQuery.isLoading,
     isAssetLoading: assetQuery.isLoading,
     isWalletLoading: walletQuery.isLoading,
-    isPreviewLoading: previewQuery.isLoading,
     vault: {
       name: vaultName,
       symbol: vaultSymbol,
@@ -329,8 +259,6 @@ export function useVaultData(amount: string): VaultDataState {
       assetAddress,
       totalAssets,
       totalSupply,
-      userShares,
-      assetsPerShare,
     },
     asset: {
       name: assetName,
@@ -341,44 +269,17 @@ export function useVaultData(amount: string): VaultDataState {
     },
     preview: {
       parsedAmount,
-      estimatedShares,
     },
     refresh: () =>
       Promise.all([
         vaultQuery.refetch(),
         assetQuery.refetch(),
         walletQuery.refetch(),
-        previewQuery.refetch(),
       ]),
     display: {
       title: vaultName ?? "Morpho Vault",
       assetLabel: assetSymbol ?? "Asset pending",
       totalAssets: formatAmountWithSymbol(totalAssets, assetDecimals, assetSymbol),
-      assetsPerShare:
-        assetsPerShare !== undefined
-          ? formatAmountWithSymbol(
-              assetsPerShare,
-              assetDecimals,
-              assetSymbol,
-              { maximumFractionDigits: 6 },
-            )
-          : totalAssets !== undefined &&
-              totalSupply !== undefined &&
-              totalSupply > BigInt(0) &&
-              assetDecimals !== undefined
-            ? `${formatUnitsDisplay(
-                (totalAssets * (BigInt(10) ** BigInt(vaultDecimals ?? 0))) /
-                  totalSupply,
-                assetDecimals,
-                { maximumFractionDigits: 6 },
-              )} ${assetSymbol ?? ""}`.trim()
-            : "Pending",
-      userShares: formatAmountWithSymbol(
-        userShares,
-        vaultDecimals,
-        vaultSymbol,
-        { fallback: address ? "Pending" : "Connect wallet" },
-      ),
       walletBalance: formatAmountWithSymbol(
         userAssetBalance,
         assetDecimals,
@@ -392,14 +293,6 @@ export function useVaultData(amount: string): VaultDataState {
         { fallback: address ? "Pending" : "Connect wallet" },
       ),
       allowanceStatus,
-      estimatedShares: formatAmountWithSymbol(
-        estimatedShares,
-        vaultDecimals,
-        vaultSymbol,
-        {
-          fallback: amount ? "Pending" : "Enter amount",
-        },
-      ),
     },
   };
 }

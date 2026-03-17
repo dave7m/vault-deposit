@@ -115,6 +115,41 @@ export const vaultAbi = [
   },
   {
     type: "function",
+    stateMutability: "view",
+    name: "liquidityAdapter",
+    inputs: [],
+    outputs: [{ type: "address" }],
+  },
+  {
+    type: "function",
+    stateMutability: "view",
+    name: "liquidityData",
+    inputs: [],
+    outputs: [{ type: "bytes" }],
+  },
+  {
+    type: "function",
+    stateMutability: "view",
+    name: "allocation",
+    inputs: [{ name: "id", type: "bytes32" }],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "function",
+    stateMutability: "view",
+    name: "absoluteCap",
+    inputs: [{ name: "id", type: "bytes32" }],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "function",
+    stateMutability: "view",
+    name: "relativeCap",
+    inputs: [{ name: "id", type: "bytes32" }],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "function",
     stateMutability: "nonpayable",
     name: "deposit",
     inputs: [
@@ -122,5 +157,43 @@ export const vaultAbi = [
       { name: "receiver", type: "address" },
     ],
     outputs: [{ type: "uint256" }],
+  },
+] as const;
+
+export const morphoMarketAdapterAbi = [
+  {
+    type: "function",
+    stateMutability: "view",
+    name: "marketIdsLength",
+    inputs: [],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "function",
+    stateMutability: "view",
+    name: "marketIds",
+    inputs: [{ name: "index", type: "uint256" }],
+    outputs: [{ type: "bytes32" }],
+  },
+] as const;
+
+export const morphoBlueAbi = [
+  {
+    type: "function",
+    stateMutability: "view",
+    name: "idToMarketParams",
+    inputs: [{ name: "id", type: "bytes32" }],
+    outputs: [
+      {
+        type: "tuple",
+        components: [
+          { name: "loanToken", type: "address" },
+          { name: "collateralToken", type: "address" },
+          { name: "oracle", type: "address" },
+          { name: "irm", type: "address" },
+          { name: "lltv", type: "uint256" },
+        ],
+      },
+    ],
   },
 ] as const;
